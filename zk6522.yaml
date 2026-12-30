@@ -1,0 +1,87 @@
+esphome:
+  name: zk6522-controller
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+wifi:
+  ap:
+    ssid: "ZK6522-Control"
+    password: "12345678"
+
+web_server:
+  port: 80
+  local: true
+
+logger:
+  baud_rate: 0
+
+uart:
+  id: mod_bus_uart
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 115200
+
+modbus:
+  id: modbus1
+  uart_id: mod_bus_uart
+
+modbus_controller:
+  - id: zk6522
+    address: 0x01
+    modbus_id: modbus1
+    update_interval: 2s
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: zk6522
+    name: "Вихідна напруга"
+    address: 0x0002
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: zk6522
+    name: "Вихідний струм"
+    address: 0x0003
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: zk6522
+    name: "Задати напругу (V)"
+    address: 0x0000
+    value_type: U_WORD
+    min_value: 0
+    max_value: 65
+    step: 0.1
+    multiply: 100
+
+  - platform: modbus_controller
+    modbus_controller_id: zk6522
+    name: "Задати струм (A)"
+    address: 0x0001
+    value_type: U_WORD
+    min_value: 0
+    max_value: 22
+    step: 0.1
+    multiply: 100
+
+switch:
+  - platform: modbus_controller
+    modbus_controller_id: zk6522
+    name: "Вихід живлення"
+    address: 0x0012
+    register_type: holding
+    bitmask: 1
