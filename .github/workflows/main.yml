@@ -10,9 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: esphome/build-action@v1
+      - uses: actions/setup-python@v5
         with:
-          yaml_file: zk6522.yaml
+          python-version: '3.11'
+      - name: Install ESPHome and Compile
+        run: |
+          pip install esphome
+          esphome compile zk6522.yaml
       - uses: actions/upload-artifact@v4
         with:
           name: firmware-zk6522
